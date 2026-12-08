@@ -469,6 +469,7 @@ mounts and network it needs:
 | `archive` | write to the data repository, commit, push | internet (to GitHub) | config, data clone, deploy key |
 | `index` | generate the website's data from the data repository | none | data clone (read-only), web root |
 | `publish-web` | copy `/app/web` into the web root | none | web root |
+| `notify` | empty POST to a reader that `latest.json` may have changed | the reader's network only | none |
 
 Steps pass files through a spool directory, as in the first version, so each
 one can be inspected when something goes wrong.
@@ -486,6 +487,7 @@ for each person:
 then once:
   archive → move the spool files into today's directory, one commit, push
   index   → regenerate the website's data
+  notify  → optionally, tell a reader such as n8n (a failure is not the run's)
 ```
 
 - One person failing does not stop the others.
