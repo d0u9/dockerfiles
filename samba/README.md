@@ -9,12 +9,14 @@ base-system security fixes are included as well.
 
 ```
 d0u9/samba:latest                linux/amd64, linux/arm64, on Docker Hub
-ghcr.io/d0u9/samba:<version>     the same, from GitHub Actions
+ghcr.io/d0u9/samba:latest        the same, from GitHub Actions on master
+ghcr.io/d0u9/samba:<version>     the same, from a release tag
 ```
 
 `./buildx.sh` builds both architectures and pushes `d0u9/samba:latest` to
 Docker Hub, after `docker login`. Pushing a tag `samba/v<version>` builds the
-same image in GitHub Actions and pushes it to ghcr.io as `<version>`.
+same image in GitHub Actions and pushes it to ghcr.io as `<version>`; each
+change to `samba/` on `master` pushes ghcr.io `latest`.
 
 ## Run
 

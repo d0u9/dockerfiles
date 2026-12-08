@@ -12,12 +12,14 @@ Paths, volumes and the command match the official image.
 
 ```
 d0u9/caddy-cloudflare:latest                linux/amd64, linux/arm64, on Docker Hub
-ghcr.io/d0u9/caddy-cloudflare:<version>     the same, from GitHub Actions
+ghcr.io/d0u9/caddy-cloudflare:latest       the same, from GitHub Actions on master
+ghcr.io/d0u9/caddy-cloudflare:<version>     the same, from a release tag
 ```
 
 `./buildx.sh` builds both architectures and pushes `d0u9/caddy-cloudflare:latest` to
 Docker Hub, after `docker login`. Pushing a tag `caddy/v<version>` builds the
-same image in GitHub Actions and pushes it to ghcr.io as `<version>`.
+same image in GitHub Actions and pushes it to ghcr.io as `<version>`; each
+change to `caddy/` on `master` pushes ghcr.io `latest`.
 
 ## Token
 
