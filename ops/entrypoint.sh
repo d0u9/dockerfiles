@@ -1,11 +1,6 @@
 #!/bin/sh
 set -eu
 
-keys=/var/lib/ops/ssh
-if [ ! -s "$keys/ssh_host_ed25519_key" ]; then
-    ssh-keygen -q -t ed25519 -N '' -f "$keys/ssh_host_ed25519_key"
-fi
-
 for f in /etc/ops/ca.pub /etc/ops/emails; do
     [ -s "$f" ] || { echo "entrypoint: $f is missing" >&2; exit 1; }
 done
@@ -38,4 +33,11 @@ while read -r email; do
 done < /etc/ops/emails
 chmod 0644 /run/ops/passwd /run/ops/group
 chmod 0640 /run/ops/shadow
+
+# ssh-keygen looks up the current user, so it runs only once /etc/passwd,
+# a link into /run, has been rebuilt above.
+keys=/var/lib/ops/ssh
+if [ ! -s "$keys/ssh_host_ed25519_key" ]; then
+    ssh-keygen -q -t ed25519 -N '' -f "$keys/ssh_host_ed25519_key"
+fi
 exec /usr/sbin/sshd -D -e
