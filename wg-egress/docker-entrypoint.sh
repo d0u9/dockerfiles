@@ -37,6 +37,27 @@ route_allowed_ips() {
         done
 }
 
+# publish_forwards adds one DNAT rule per WG_FORWARD entry,
+# protocol:port:target-address:target-port, separated by spaces or commas.
+# A connection arriving through the tunnel on that port of one of the
+# container's tunnel addresses is sent to the target; egress.nft lets only
+# such rewritten connections reach a private address.
+publish_forwards() {
+    for entry in $(echo "${WG_FORWARD:-}" | tr ',' ' '); do
+        old_ifs=$IFS
+        IFS=:
+        set -- $entry
+        IFS=$old_ifs
+        [ $# -eq 4 ] || die "WG_FORWARD entry $entry is not protocol:port:address:port"
+        case "$1" in tcp|udp) ;; *) die "WG_FORWARD entry $entry: protocol must be tcp or udp" ;; esac
+        for address in $(echo "$WG_ADDRESS" | tr ',' ' '); do
+            nft add rule inet wg-egress prerouting \
+                iifname "$WG_INTERFACE" ip daddr "${address%/*}" "$1" dport "$2" \
+                dnat ip to "$3:$4"
+        done
+    done
+}
+
 stop() {
     ip link delete "$WG_INTERFACE" 2>/dev/null || true
     nft delete table inet wg-egress 2>/dev/null || true
@@ -51,6 +72,7 @@ start() {
 
     # Rules first: nothing is forwarded before the policy is in place.
     nft -f "$RULES"
+    publish_forwards
 
     ip link delete "$WG_INTERFACE" 2>/dev/null || true
     ip link add "$WG_INTERFACE" type wireguard ||

@@ -29,6 +29,8 @@ addresses, and leaves masqueraded behind the container's address. Dropped:
   `169.254.0.0/16`, `198.18.0.0/15`, `fc00::/7`, `fe80::/10` and others,
   see `egress.nft`).
 
+The one exception is a port published with `WG_FORWARD` (below).
+
 This keeps the tunnel's peers out of the networks the container is attached
 to and of the host's LAN. It is the container's own policy: a host that must
 not depend on it should apply the same restriction to the container's network
@@ -77,6 +79,7 @@ this peer.
 | --- | --- | --- |
 | `WG_ADDRESS` | required | Tunnel address(es), comma-separated, with prefix length. |
 | `WG_CONFIG` | `/config/wg0.conf` | `wg(8)` configuration file. |
+| `WG_FORWARD` | empty | Ports of the tunnel address sent on to a target, `protocol:port:address:port`, separated by spaces or commas. `tcp:22:172.16.0.1:22` lets the tunnel's peer reach the SSH server at `172.16.0.1` by dialling this container's tunnel address on port 22. The target may be private; nothing else private is reachable. |
 | `WG_MTU` | `1420` | Interface MTU. |
 | `WG_HANDSHAKE_MAX_AGE` | `180` | Health check fails when a peer's last handshake is older than this many seconds. Use `PersistentKeepalive` so idle tunnels still handshake. |
 

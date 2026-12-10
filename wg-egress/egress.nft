@@ -3,6 +3,10 @@
 # arrives through the tunnel is dropped: the container's own services, the
 # networks it is attached to, and every private, link-local or reserved range.
 #
+# The one exception is a port published with WG_FORWARD: a connection to the
+# container's tunnel address on that port is rewritten to the given target,
+# which may be private, and is masqueraded the same way.
+#
 # The container's own traffic (the encrypted WireGuard UDP) is not forwarded
 # and is not affected.
 
@@ -38,11 +42,19 @@ table inet wg-egress {
     chain forward {
         type filter hook forward priority filter; policy drop;
         ct state established,related accept
+        # Ports published with WG_FORWARD: the entrypoint adds their DNAT
+        # rules to prerouting, and only connections those rules rewrote pass
+        # here to their private target.
+        iifname "wg0" ct status dnat meta mark set 0x6567 accept
         iifname "wg0" ip daddr @nonpublic4 drop
         iifname "wg0" ip6 daddr @nonpublic6 drop
         # postrouting has no input interface for forwarded packets, so the
         # forward decision marks the packet for masquerading.
         iifname "wg0" oifname != "wg0" meta mark set 0x6567 accept
+    }
+
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
     }
 
     chain postrouting {
