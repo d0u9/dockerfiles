@@ -9,6 +9,7 @@ Docker images, one directory each, every one built for `linux/amd64` and
 | `caddy`     | `caddy-cloudflare`          | Caddy with Cloudflare DNS-01 support |
 | `ops`       | `ops`                       | Emergency DigitalOcean SSH toolbox   |
 | `samba`     | `samba`                     | Alpine-based Samba file server       |
+| `wg-egress` | `wg-egress`                 | WireGuard peer as an internet exit   |
 
 Images are published to Docker Hub as `d0u9/<image>` by each `buildx.sh`, and
 to `ghcr.io/d0u9/<image>` by GitHub Actions; see

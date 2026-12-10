@@ -16,8 +16,8 @@ shared `image.yaml`. Retired images under `99-deprecated/` are not built.
 - Every image carries the `org.opencontainers.image.revision` label with the
   commit it was built from, so a `latest` image can be traced to its commit.
 
-Images are `ai-digest`, `caddy-cloudflare` (directory `caddy`), `ops`, and
-`samba`. Every build publishes one manifest for `linux/amd64` and `linux/arm64`.
+Images are `ai-digest`, `caddy-cloudflare` (directory `caddy`), `ops`, `samba`,
+and `wg-egress`. Every build publishes one manifest for `linux/amd64` and `linux/arm64`.
 The ai-digest runtime version is the release version for tags and the short
 commit SHA for branch builds.
 

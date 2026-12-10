@@ -1,0 +1,52 @@
+# Forward traffic arriving through the tunnel to public addresses only, and
+# masquerade it behind the container's own address. Everything else that
+# arrives through the tunnel is dropped: the container's own services, the
+# networks it is attached to, and every private, link-local or reserved range.
+#
+# The container's own traffic (the encrypted WireGuard UDP) is not forwarded
+# and is not affected.
+
+table inet wg-egress
+delete table inet wg-egress
+
+table inet wg-egress {
+    set nonpublic4 {
+        type ipv4_addr
+        flags interval
+        elements = {
+            0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8,
+            169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16,
+            198.18.0.0/15, 224.0.0.0/4, 240.0.0.0/4
+        }
+    }
+
+    set nonpublic6 {
+        type ipv6_addr
+        flags interval
+        elements = {
+            ::/127, ::ffff:0:0/96, 64:ff9b:1::/48, fc00::/7, fe80::/10,
+            ff00::/8
+        }
+    }
+
+    chain input {
+        type filter hook input priority filter; policy accept;
+        iifname "wg0" ct state established,related accept
+        iifname "wg0" drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        ct state established,related accept
+        iifname "wg0" ip daddr @nonpublic4 drop
+        iifname "wg0" ip6 daddr @nonpublic6 drop
+        # postrouting has no input interface for forwarded packets, so the
+        # forward decision marks the packet for masquerading.
+        iifname "wg0" oifname != "wg0" meta mark set 0x6567 accept
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        meta mark 0x6567 masquerade
+    }
+}

@@ -1,0 +1,28 @@
+# Build ghcr.io/<owner>/wg-egress; see .github/BUILDS.md.
+name: wg-egress
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["master"]
+    paths:
+      - "wg-egress/**"
+      - ".github/workflows/wg-egress.yaml"
+      - ".github/workflows/image.yaml"
+    tags: ["wg-egress/v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/master' }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/image.yaml
+    with:
+      directory: wg-egress
+      image: wg-egress
